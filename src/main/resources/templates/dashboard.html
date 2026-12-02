@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Your money overview | Ledgerly</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/shell :: header}"></div>
+<main class="page-wrap dashboard-page">
+    <section class="welcome-row">
+        <div>
+            <p class="eyebrow"><span th:text="${todayLabel}">TODAY</span> <span class="eyebrow-dot"></span> PERSONAL EXPENSE TRACKER</p>
+            <h1>Every expense<br><em>accounted for.</em></h1>
+            <p class="intro-copy">Keep a calm, clear view of what comes in, what goes out, and how each category stands against your monthly budget.</p>
+            <div class="button-group">
+                <a class="button button-dark" th:href="@{/add}">Log an entry <span aria-hidden="true">↗</span></a>
+                <a class="button button-soft" th:href="@{/expenses}">View ledger <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+        <div class="welcome-art" aria-hidden="true">
+            <div class="sun-disc"></div>
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <span class="art-label">SPEND<br>WITH<br>CLARITY</span>
+            <span class="art-spark">✳</span>
+        </div>
+    </section>
+
+    <section class="section-block continue-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">MONTHLY SNAPSHOT</p><h2>Budget pacing</h2></div>
+            <a class="text-link" th:href="@{/budgets}">Manage budgets <span aria-hidden="true">→</span></a>
+        </div>
+        <article class="continue-card">
+            <div class="continue-art art-food">
+                <span class="art-index">LEDGER / 01</span>
+                <span class="continue-art-title">MONTHLY<br>BUDGET<br>PACE</span>
+                <span class="art-circle"></span>
+            </div>
+            <div class="continue-info">
+                <div class="course-meta">
+                    <span>MONTHLY LIMIT</span>
+                    <span th:text="|$${#numbers.formatDecimal(totalBudget, 1, 'COMMA', 2, 'POINT')}|">$2,800.00</span>
+                </div>
+                <h3 th:text="|$${#numbers.formatDecimal(totalSpent, 1, 'COMMA', 2, 'POINT')} spent so far|">$1,742.45 spent so far</h3>
+                <p class="muted" th:text="${remainingBudget.signum() >= 0} ? |$${#numbers.formatDecimal(remainingBudget, 1, 'COMMA', 2, 'POINT')} remaining in your monthly plan| : |$${#numbers.formatDecimal(remainingBudget.abs(), 1, 'COMMA', 2, 'POINT')} over your monthly plan|">Remaining budget</p>
+                <div class="progress-line">
+                    <span class="progress-label">BUDGET USED <strong th:text="|${budgetPercent}%|">62%</strong></span>
+                    <span class="progress-track" th:classappend="${budgetPercent > 100} ? ' is-over' : ''"><span th:style="|width: ${budgetBarPercent}%|"></span></span>
+                </div>
+                <a class="button button-dark" th:href="@{/expenses}">Open full ledger <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="continue-number">
+                <span th:text="${expenseCount < 10 ? '0' + expenseCount : expenseCount}">07</span>
+                <small>EXPENSES<br>LOGGED</small>
+            </div>
+        </article>
+
+        <div class="summary-strip">
+            <div class="metric-box">
+                <p class="eyebrow">TOTAL INCOME</p>
+                <div class="metric-value is-income" th:text="|$${#numbers.formatDecimal(totalIncome, 1, 'COMMA', 2, 'POINT')}|">$4,200.00</div>
+            </div>
+            <div class="metric-box">
+                <p class="eyebrow">TOTAL EXPENSES</p>
+                <div class="metric-value is-expense" th:text="|$${#numbers.formatDecimal(totalSpent, 1, 'COMMA', 2, 'POINT')}|">$1,742.45</div>
+            </div>
+            <div class="metric-box">
+                <p class="eyebrow">NET BALANCE</p>
+                <div class="metric-value" th:text="|$${#numbers.formatDecimal(netBalance, 1, 'COMMA', 2, 'POINT')}|">$2,457.55</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block explore-section" th:if="${!featuredBudgets.isEmpty()}">
+        <div class="section-heading">
+            <div><p class="eyebrow">CATEGORY WATCH</p><h2>Where money goes</h2></div>
+            <a class="text-link" th:href="@{/budgets}">All categories <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="course-grid">
+            <article class="course-card" th:each="summary, stat : ${featuredBudgets}">
+                <a class="course-cover" th:classappend="| cover-${summary.accent}|" th:href="@{/expenses(category=${summary.name})}">
+                    <span class="cover-kicker" th:text="|CATEGORY / 0${stat.count}|">CATEGORY / 01</span>
+                    <span class="cover-title" th:text="${summary.name}">Food &amp; Dining</span>
+                    <span class="cover-symbol" aria-hidden="true" th:text="|${summary.percent}%|">33%</span>
+                </a>
+                <div class="course-card-copy">
+                    <div class="course-meta">
+                        <span th:text="|${summary.entryCount} entries|">2 entries</span>
+                        <span th:text="|Limit $${#numbers.formatDecimal(summary.monthlyLimit, 1, 'COMMA', 2, 'POINT')}|">Limit $600.00</span>
+                    </div>
+                    <h3><a th:href="@{/expenses(category=${summary.name})}" th:text="|$${#numbers.formatDecimal(summary.spent, 1, 'COMMA', 2, 'POINT')} spent|">$197.05 spent</a></h3>
+                    <p class="muted" th:text="${summary.description}">Category note</p>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="section-block explore-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent transactions</h2></div>
+            <a class="text-link" th:href="@{/expenses}">See all entries <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="ledger-list" th:if="${!recentEntries.isEmpty()}">
+            <li class="ledger-row" th:each="entry : ${recentEntries}">
+                <span class="ledger-date" th:text="${#temporals.format(entry.entryDate, 'MMM dd, yyyy')}">Dec 02, 2026</span>
+                <div>
+                    <div class="ledger-title"><a th:href="@{/expenses/{id}(id=${entry.id})}" th:text="${entry.title}">Weekly Groceries</a></div>
+                    <div class="ledger-sub" th:text="|${entry.merchant} · ${entry.paymentMethod}|">Greenfield Market · Card</div>
+                </div>
+                <div class="ledger-category"><span class="category-pill" th:classappend="| art-${entry.accent}|" th:text="${entry.category}">Food &amp; Dining</span></div>
+                <div class="ledger-amount" th:classappend="${entry.type.name() == 'INCOME'} ? ' is-income' : ' is-expense'" th:text="${entry.type.name() == 'INCOME' ? '+$' + #numbers.formatDecimal(entry.amount, 1, 'COMMA', 2, 'POINT') : '-$' + #numbers.formatDecimal(entry.amount, 1, 'COMMA', 2, 'POINT')}">-$142.80</div>
+                <a class="ledger-link" th:href="@{/expenses/{id}(id=${entry.id})}">Details ↗</a>
+            </li>
+        </ul>
+    </section>
+
+    <div th:replace="~{fragments/shell :: footer}"></div>
+</main>
+</body>
+</html>

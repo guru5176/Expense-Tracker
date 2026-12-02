@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="topbar" th:fragment="header">
+    <a class="wordmark" th:href="@{/}" aria-label="Ledgerly home"><span class="wordmark-mark">$</span>ledgerly</a>
+    <nav class="main-nav" aria-label="Main navigation">
+        <a th:href="@{/}">Overview</a>
+        <a th:href="@{/expenses}">Transactions</a>
+        <a th:href="@{/add}">Add entry</a>
+        <a th:href="@{/budgets}">Budgets</a>
+    </nav>
+    <a class="profile-link" th:href="@{/budgets}"><span class="avatar">ET</span><span>Personal Ledger</span></a>
+</header>
+
+<footer class="site-footer" th:fragment="footer">
+    <a class="wordmark" th:href="@{/}"><span class="wordmark-mark">$</span>ledgerly</a>
+    <span>Clarity for every transaction and budget.</span>
+    <a th:href="@{/add}">Log an expense ↗</a>
+</footer>
+</body>
+</html>

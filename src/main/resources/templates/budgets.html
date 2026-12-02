@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Budgets | Ledgerly</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/shell :: header}"></div>
+<main class="page-wrap instructor-page">
+    <div class="notice" th:if="${notice != null}" th:text="${notice}">Saved.</div>
+
+    <section class="instructor-intro">
+        <p class="eyebrow">MONTHLY PLAN</p>
+        <h1>Give every category<br><em>a boundary.</em></h1>
+        <p class="intro-copy">Set or adjust monthly spending caps. Existing category names update in place without losing history.</p>
+    </section>
+
+    <section class="instructor-layout">
+        <form class="course-form" th:action="@{/budgets}" method="post">
+            <div class="form-heading">
+                <div><p class="eyebrow">CREATE OR UPDATE</p><h2>Category budget</h2></div>
+                <span class="form-step">MONTHLY CAP</span>
+            </div>
+
+            <label>Category name
+                <input name="name" type="text" maxlength="80" placeholder="e.g. Food &amp; Dining or Travel" required>
+            </label>
+
+            <label>Monthly limit ($)
+                <input name="monthlyLimit" type="number" step="0.01" min="1" placeholder="500.00" required>
+            </label>
+
+            <label>What belongs here? <span class="field-hint">Optional description</span>
+                <textarea name="description" rows="3" maxlength="250" placeholder="Groceries, coffee shops, and casual lunches."></textarea>
+            </label>
+
+            <button class="button button-dark" type="submit">Save budget <span aria-hidden="true">↗</span></button>
+        </form>
+
+        <aside class="instructor-aside">
+            <div class="aside-quote">
+                <span aria-hidden="true">“</span>
+                <p th:text="|You have budgeted $${#numbers.formatDecimal(totalBudget, 1, 'COMMA', 2, 'POINT')} across ${summaries.size()} categories, with $${#numbers.formatDecimal(totalSpent, 1, 'COMMA', 2, 'POINT')} spent.|">Budget summary</p>
+                <small>CURRENT MONTHLY OVERVIEW</small>
+            </div>
+
+            <div class="existing-courses">
+                <p class="eyebrow">ACTIVE CATEGORIES</p>
+                <h3 th:text="|${summaries.size()} budgets|">6 budgets</h3>
+                <div class="budget-item" th:each="summary : ${summaries}">
+                    <div class="budget-item-top">
+                        <strong th:text="${summary.name}">Food &amp; Dining</strong>
+                        <span th:text="|$${#numbers.formatDecimal(summary.spent, 1, 'COMMA', 2, 'POINT')} / $${#numbers.formatDecimal(summary.monthlyLimit, 1, 'COMMA', 2, 'POINT')}|">$197.05 / $600.00</span>
+                    </div>
+                    <span class="progress-track" th:classappend="${summary.overBudget} ? ' is-over' : ''">
+                        <span th:style="|width: ${summary.barPercent}%|"></span>
+                    </span>
+                    <div class="budget-item-actions">
+                        <span th:text="|${summary.percent}% used · ${summary.entryCount} entries|">33% used</span>
+                        <form th:action="@{/budgets/{id}/delete(id=${summary.budgetId})}" method="post">
+                            <button class="inline-delete" type="submit">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <div th:replace="~{fragments/shell :: footer}"></div>
+</main>
+</body>
+</html>

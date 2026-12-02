@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add entry | Ledgerly</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/shell :: header}"></div>
+<main class="page-wrap instructor-page">
+    <section class="instructor-intro">
+        <p class="eyebrow">RECORD ACTIVITY</p>
+        <h1>Log what moved<br><em>today.</em></h1>
+        <p class="intro-copy">Add an expense or income item to keep your monthly ledger and category budgets accurate.</p>
+    </section>
+
+    <section class="instructor-layout">
+        <form class="course-form" th:action="@{/expenses}" method="post">
+            <div class="form-heading">
+                <div><p class="eyebrow">NEW TRANSACTION</p><h2>Entry details</h2></div>
+                <span class="form-step">01 / 01</span>
+            </div>
+
+            <label>Title
+                <input name="title" type="text" maxlength="120" placeholder="e.g. Morning coffee &amp; croissant" required>
+            </label>
+
+            <div class="form-row">
+                <label>Type
+                    <select name="type" required>
+                        <option value="EXPENSE" selected>Expense</option>
+                        <option value="INCOME">Income</option>
+                    </select>
+                </label>
+                <label>Amount ($)
+                    <input name="amount" type="number" step="0.01" min="0.01" placeholder="24.50" required>
+                </label>
+            </div>
+
+            <div class="form-row">
+                <label>Category
+                    <input name="category" list="category-options" placeholder="Food &amp; Dining" required>
+                    <datalist id="category-options">
+                        <option th:each="cat : ${categories}" th:value="${cat}"></option>
+                        <option value="Income"></option>
+                    </datalist>
+                </label>
+                <label>Date
+                    <input name="entryDate" type="date" th:value="${today}" required>
+                </label>
+            </div>
+
+            <div class="form-row">
+                <label>Merchant / Source
+                    <input name="merchant" type="text" maxlength="80" placeholder="e.g. Corner Roasters">
+                </label>
+                <label>Payment method
+                    <select name="paymentMethod">
+                        <option value="Card">Card</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Cash">Cash</option>
+                    </select>
+                </label>
+            </div>
+
+            <label>Notes <span class="field-hint">Optional context for future review</span>
+                <textarea name="notes" rows="3" maxlength="800" placeholder="Add any receipt reference or memo..."></textarea>
+            </label>
+
+            <button class="button button-dark" type="submit">Save to ledger <span aria-hidden="true">↗</span></button>
+        </form>
+
+        <aside class="instructor-aside">
+            <div class="aside-quote">
+                <span aria-hidden="true">“</span>
+                <p>A budget is telling your money where to go instead of wondering where it went.</p>
+                <small>THE LEDGERLY HABIT</small>
+            </div>
+            <div class="existing-courses" th:if="${!recentEntries.isEmpty()}">
+                <p class="eyebrow">RECENTLY RECORDED</p>
+                <h3 th:text="|Latest ${recentEntries.size()} entries|">Latest 5 entries</h3>
+                <ul>
+                    <li th:each="entry : ${recentEntries}">
+                        <span th:text="|${entry.title} ($${#numbers.formatDecimal(entry.amount, 1, 'COMMA', 2, 'POINT')})|">Entry</span>
+                        <a th:href="@{/expenses/{id}(id=${entry.id})}" aria-label="View entry">↗</a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+    </section>
+
+    <div th:replace="~{fragments/shell :: footer}"></div>
+</main>
+</body>
+</html>

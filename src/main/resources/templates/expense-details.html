@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${entry.title + ' | Ledgerly'}">Transaction Details | Ledgerly</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/shell :: header}"></div>
+<main class="page-wrap detail-page">
+    <a class="back-link" th:href="@{/expenses}">← Back to transactions</a>
+    <div class="notice" th:if="${notice != null}" th:text="${notice}">Updated.</div>
+
+    <section class="detail-hero">
+        <div class="detail-copy">
+            <p class="eyebrow">
+                <span th:text="${entry.type}">EXPENSE</span>
+                <span class="eyebrow-dot"></span>
+                <span th:text="${#temporals.format(entry.entryDate, 'MMMM dd, yyyy')}">December 02, 2026</span>
+            </p>
+            <h1 th:text="${entry.title}">Weekly Groceries</h1>
+            <p class="detail-summary" th:text="${entry.notes != null && !entry.notes.isEmpty() ? entry.notes : 'No extra notes recorded for this entry.'}">Notes</p>
+            <div class="instructor-line">
+                <span class="avatar avatar-large" th:text="${entry.type.name() == 'INCOME' ? '+' : '−'}">−</span>
+                <span>
+                    Paid via <strong th:text="${entry.paymentMethod}">Card</strong>
+                    at <strong th:text="${entry.merchant}">Greenfield Market</strong>
+                </span>
+            </div>
+            <div class="detail-actions">
+                <form th:action="@{/expenses/{id}/delete(id=${entry.id})}" method="post">
+                    <button class="button button-danger" type="submit">Delete entry</button>
+                </form>
+                <a class="button button-soft" th:href="@{/expenses(category=${entry.category})}">More in category →</a>
+            </div>
+        </div>
+
+        <div class="detail-art" th:classappend="| art-${entry.accent}|">
+            <span class="cover-kicker" th:text="${entry.category}">FOOD &amp; DINING</span>
+            <span class="detail-art-title" th:text="${entry.type.name() == 'INCOME' ? '+$' + #numbers.formatDecimal(entry.amount, 1, 'COMMA', 2, 'POINT') : '-$' + #numbers.formatDecimal(entry.amount, 1, 'COMMA', 2, 'POINT')}">-$142.80</span>
+            <span class="cover-symbol" aria-hidden="true" th:text="${entry.paymentMethod}">Card</span>
+        </div>
+    </section>
+
+    <section class="detail-lower">
+        <form class="course-form" th:action="@{/expenses/{id}/update(id=${entry.id})}" method="post">
+            <div class="form-heading">
+                <div><p class="eyebrow">EDIT ENTRY</p><h2>Update transaction</h2></div>
+                <span class="form-step" th:text="|ID #${entry.id}|">ID #1</span>
+            </div>
+
+            <label>Title
+                <input name="title" type="text" maxlength="120" th:value="${entry.title}" required>
+            </label>
+
+            <div class="form-row">
+                <label>Type
+                    <select name="type" required>
+                        <option value="EXPENSE" th:selected="${entry.type.name() == 'EXPENSE'}">Expense</option>
+                        <option value="INCOME" th:selected="${entry.type.name() == 'INCOME'}">Income</option>
+                    </select>
+                </label>
+                <label>Amount ($)
+                    <input name="amount" type="number" step="0.01" min="0.01" th:value="${entry.amount}" required>
+                </label>
+            </div>
+
+            <div class="form-row">
+                <label>Category
+                    <input name="category" list="edit-category-options" th:value="${entry.category}" required>
+                    <datalist id="edit-category-options">
+                        <option th:each="cat : ${categories}" th:value="${cat}"></option>
+                        <option value="Income"></option>
+                    </datalist>
+                </label>
+                <label>Date
+                    <input name="entryDate" type="date" th:value="${entry.entryDate}" required>
+                </label>
+            </div>
+
+            <div class="form-row">
+                <label>Merchant / Source
+                    <input name="merchant" type="text" maxlength="80" th:value="${entry.merchant}">
+                </label>
+                <label>Payment method
+                    <select name="paymentMethod">
+                        <option value="Card" th:selected="${entry.paymentMethod == 'Card'}">Card</option>
+                        <option value="UPI" th:selected="${entry.paymentMethod == 'UPI'}">UPI</option>
+                        <option value="Bank Transfer" th:selected="${entry.paymentMethod == 'Bank Transfer'}">Bank Transfer</option>
+                        <option value="Cash" th:selected="${entry.paymentMethod == 'Cash'}">Cash</option>
+                    </select>
+                </label>
+            </div>
+
+            <label>Notes
+                <textarea name="notes" rows="3" maxlength="800" th:text="${entry.notes}"></textarea>
+            </label>
+
+            <button class="button button-dark" type="submit">Save changes <span aria-hidden="true">→</span></button>
+        </form>
+
+        <aside class="instructor-aside">
+            <div class="aside-quote" th:if="${categorySummary != null}">
+                <span aria-hidden="true">◈</span>
+                <p th:text="|${categorySummary.name} is at ${categorySummary.percent}% of its $${#numbers.formatDecimal(categorySummary.monthlyLimit, 1, 'COMMA', 2, 'POINT')} monthly limit.|">Category status</p>
+                <small th:text="|SPENT $${#numbers.formatDecimal(categorySummary.spent, 1, 'COMMA', 2, 'POINT')} · ${categorySummary.entryCount} ENTRIES|">SPENT</small>
+            </div>
+            <div class="aside-quote" th:if="${categorySummary == null}">
+                <span aria-hidden="true">◈</span>
+                <p>No monthly budget target is set for this category yet.</p>
+                <small><a th:href="@{/budgets}">SET A BUDGET TARGET ↗</a></small>
+            </div>
+        </aside>
+    </section>
+
+    <div th:replace="~{fragments/shell :: footer}"></div>
+</main>
+</body>
+</html>

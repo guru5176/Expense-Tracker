@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Transactions | Ledgerly</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/shell :: header}"></div>
+<main class="page-wrap catalog-page">
+    <div class="notice" th:if="${notice != null}" th:text="${notice}">Saved.</div>
+
+    <section class="catalog-intro">
+        <p class="eyebrow">THE TRANSACTION LEDGER</p>
+        <h1>Follow every<br><em>entry.</em></h1>
+        <p class="intro-copy">Search across titles, merchants, and notes, or narrow down by category and cashflow type.</p>
+    </section>
+
+    <form class="filter-bar" th:action="@{/expenses}" method="get">
+        <label class="search-field">
+            <span class="sr-only">Search transactions</span>
+            <span aria-hidden="true">⌕</span>
+            <input type="search" name="q" th:value="${q}" placeholder="Try a merchant, title, or note">
+        </label>
+        <label class="select-field">
+            <span class="sr-only">Filter by category</span>
+            <select name="category">
+                <option value="">All categories</option>
+                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}" th:selected="${cat == selectedCategory}"></option>
+            </select>
+        </label>
+        <label class="select-field">
+            <span class="sr-only">Filter by type</span>
+            <select name="type">
+                <option value="">All types</option>
+                <option value="EXPENSE" th:selected="${selectedType == 'EXPENSE'}">Expense</option>
+                <option value="INCOME" th:selected="${selectedType == 'INCOME'}">Income</option>
+            </select>
+        </label>
+        <button class="button button-dark" type="submit">Filter ledger <span aria-hidden="true">→</span></button>
+    </form>
+
+    <div class="catalog-result-line">
+        <span>
+            <strong th:text="|${entries.size()} entries|">8 entries</strong>
+            <span th:text="| · Expenses $${#numbers.formatDecimal(filteredExpenseTotal, 1, 'COMMA', 2, 'POINT')}|"> · Expenses $1,742.45</span>
+            <span th:if="${filteredIncomeTotal.signum() > 0}" th:text="| · Income $${#numbers.formatDecimal(filteredIncomeTotal, 1, 'COMMA', 2, 'POINT')}|"> · Income $4,200.00</span>
+        </span>
+        <a class="text-link" th:href="@{/add}">Add new entry <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <ul class="ledger-list" th:if="${!entries.isEmpty()}">
+        <li class="ledger-row" th:each="entry : ${entries}">
+            <span class="ledger-date" th:text="${#temporals.format(entry.entryDate, 'MMM dd, yyyy')}">Dec 02, 2026</span>
+            <div>
+                <div class="ledger-title"><a th:href="@{/expenses/{id}(id=${entry.id})}" th:text="${entry.title}">Entry title</a></div>
+                <div class="ledger-sub" th:text="|${entry.merchant} · ${entry.paymentMethod}|">Merchant · Card</div>
+            </div>
+            <div class="ledger-category"><span class="category-pill" th:classappend="| art-${entry.accent}|" th:text="${entry.category}">Category</span></div>
+            <div class="ledger-amount" th:classappend="${entry.type.name() == 'INCOME'} ? ' is-income' : ' is-expense'" th:text="${entry.type.name() == 'INCOME' ? '+$' + #numbers.formatDecimal(entry.amount, 1, 'COMMA', 2, 'POINT') : '-$' + #numbers.formatDecimal(entry.amount, 1, 'COMMA', 2, 'POINT')}">-$50.00</div>
+            <a class="ledger-link" th:href="@{/expenses/{id}(id=${entry.id})}">Edit ↗</a>
+        </li>
+    </ul>
+
+    <div class="empty-state" th:if="${entries.isEmpty()}">
+        <span aria-hidden="true">⌕</span>
+        <h2>No matching entries</h2>
+        <p>Try clearing your filters or log a new transaction.</p>
+        <a class="button button-dark" th:href="@{/expenses}">Clear filters</a>
+    </div>
+
+    <div th:replace="~{fragments/shell :: footer}"></div>
+</main>
+</body>
+</html>
